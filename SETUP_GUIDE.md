@@ -69,9 +69,11 @@ SUPABASE_AUTH_EXTERNAL_GITHUB_SECRET=<Client secret>
 ## 5. Supabase ローカルスタックを起動する
 
 ```bash
-supabase start          # 初回はイメージ取得で数分かかる
+make supabase-up        # 初回はイメージ取得で数分かかる
 supabase status -o env  # 資格情報の一覧
 ```
+
+`supabase start` を直接使うと、コンテナに再起動ポリシー `unless-stopped` が付き、Docker Desktop を起動するたびにスタックも自動で上がる。`make supabase-up` は内部で `supabase start` を呼んだあとポリシーを `no` に変えるので、こちらを使う。止めるときは `make supabase-down`。
 
 起動するポート:
 
@@ -255,15 +257,15 @@ Docker が起動しているか確認する。前回のスタックが残って�
 
 ```bash
 docker info                # daemon が動いているか
-supabase stop && supabase start
-supabase stop --no-backup  # データごと作り直す場合
+supabase stop && make supabase-up
+supabase stop --no-backup  # データごと作り直す場合（続けて make supabase-up）
 ```
 
 ### GitHub サインインで戻ってこない / `redirect_uri_mismatch`
 
 OAuth App の Authorization callback URL が `http://127.0.0.1:54321/auth/v1/callback`（Supabase 側）になっているか確認する。アプリ側の `/auth/callback` は `supabase/config.toml` の `additional_redirect_urls` に列挙済みで、こちらを OAuth App に入れるのは誤り。
 
-`.env` の `SUPABASE_AUTH_EXTERNAL_GITHUB_*` を後から足した場合は、`supabase stop && supabase start` で読み直す。
+`.env` の `SUPABASE_AUTH_EXTERNAL_GITHUB_*` を後から足した場合は、`supabase stop && make supabase-up` で読み直す。
 
 ### サインインは通るのにアプリに入れない
 

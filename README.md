@@ -34,7 +34,8 @@ PostAll/
 
 ```bash
 # Auth / Realtime / Storage / Postgres（初回はイメージ取得で数分かかる）
-supabase start
+# supabase start を直接使うと Docker 起動時に自動起動する設定になるため、make 経由で起動する
+make supabase-up    # 停止は make supabase-down
 supabase status -o env
 
 # 空のローカル DB へマイグレーション（ダイレクト接続 54322）
